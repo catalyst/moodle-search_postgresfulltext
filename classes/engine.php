@@ -187,7 +187,7 @@ class engine extends \core_search\engine {
         // in that case.
         $contextsql = '';
         $contextparams = [];
-        if (!is_siteadmin() && is_array($accessinfo->usercontexts)) {
+        if (!$accessinfo->everything && is_array($accessinfo->usercontexts)) {
             // Join all area contexts into a single array and implode.
             $allcontexts = array();
             foreach ($accessinfo->usercontexts as $areaid => $areacontexts) {
@@ -209,7 +209,7 @@ class engine extends \core_search\engine {
             $contextsql = "WHERE contextid $contextsql ";
         }
 
-        if (!is_siteadmin() && $accessinfo->separategroupscontexts) {
+        if (!$accessinfo->everything && $accessinfo->separategroupscontexts) {
             // Add another restriction to handle group ids. If there are any contexts using separate
             // groups, then results in that context will not show unless you belong to the group.
             // (Note: Access all groups is taken care of earlier, when computing these arrays.).
