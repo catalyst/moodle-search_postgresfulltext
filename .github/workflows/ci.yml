@@ -5,7 +5,11 @@ on: [push, pull_request]
 
 jobs:
   test:
-    uses: catalyst/catalyst-moodle-workflows/.github/workflows/ci.yml@main
+    uses: catalyst/catalyst-moodle-workflows/.github/workflows/ci.yml@add-test-database-filter
     secrets: inherit
     permissions:
       contents: write
+    with:
+      internal_workflow_branch: add-test-database-filter
+      test_databases: 'pgsql'
+      disable_release: true
