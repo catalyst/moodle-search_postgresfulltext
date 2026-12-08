@@ -22,29 +22,29 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Postgres Full Text';
-$string['searchinfo'] = 'Search queries';
-$string['searchinfo_help'] = 'Enter the search query.';
-$string['fileindexsettings'] = 'File indexing settings';
 $string['fileindexing'] = 'Enable file indexing';
 $string['fileindexing_help'] = 'Enable indexing of files if an Apache Tika server is available.';
+$string['fileindexsettings'] = 'File indexing settings';
 $string['maxindexfilekb'] = 'Maximum file size to index (kB)';
 $string['maxindexfilekb_help'] = 'Files larger than this number of kilobytes will not be included in search indexing. If set to zero, files of any size will be indexed.';
-$string['tikaurl'] = 'Tika URL';
-$string['tikaurl_help'] = 'URL to the Apache Tika Server, including the port number e.g. http://localhost:9998';
+$string['pluginname'] = 'Postgres Full Text';
 $string['postgreswarning'] = 'It has been detected that you are not using PostgreSQL - this plugin does not work on other database types.';
 $string['privacy:metadata:index'] = 'Indexed contents';
-$string['privacy:metadata:index:docid'] = 'Document id (unique)';
-$string['privacy:metadata:index:itemid'] = 'Item identifier (in search area scope)';
-$string['privacy:metadata:index:title'] = 'Title';
+$string['privacy:metadata:index:areaid'] = 'Search area id';
 $string['privacy:metadata:index:content'] = 'Contents';
 $string['privacy:metadata:index:contextid'] = 'Document context id';
-$string['privacy:metadata:index:areaid'] = 'Search area id';
-$string['privacy:metadata:index:type'] = 'Document type';
 $string['privacy:metadata:index:courseid'] = 'Course id';
-$string['privacy:metadata:index:owneruserid'] = 'Document owner user id';
-$string['privacy:metadata:index:modified'] = 'Last modification time';
-$string['privacy:metadata:index:userid'] = 'Document user id';
 $string['privacy:metadata:index:description1'] = 'Extra description field';
 $string['privacy:metadata:index:description2'] = 'Extra description field';
+$string['privacy:metadata:index:docid'] = 'Document id (unique)';
 $string['privacy:metadata:index:groupid'] = 'Group id';
+$string['privacy:metadata:index:itemid'] = 'Item identifier (in search area scope)';
+$string['privacy:metadata:index:modified'] = 'Last modification time';
+$string['privacy:metadata:index:owneruserid'] = 'Document owner user id';
+$string['privacy:metadata:index:title'] = 'Title';
+$string['privacy:metadata:index:type'] = 'Document type';
+$string['privacy:metadata:index:userid'] = 'Document user id';
+$string['searchinfo'] = 'Search queries';
+$string['searchinfo_help'] = 'Enter the search query.';
+$string['tikaurl'] = 'Tika URL';
+$string['tikaurl_help'] = 'URL to the Apache Tika Server, including the port number e.g. http://localhost:9998';

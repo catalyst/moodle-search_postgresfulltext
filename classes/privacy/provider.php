@@ -37,18 +37,14 @@ use core_privacy\local\request\approved_userlist;
  * @copyright  2018 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\plugin\provider,
-        \core_privacy\local\request\core_userlist_provider {
-
+class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
     /**
      * Returns meta data about this system.
      *
      * @param   collection $collection The initialised collection to add items to.
      * @return  collection     A listing of user data stored through this system.
      */
-    public static function get_metadata(collection $collection) : collection {
+    public static function get_metadata(collection $collection): collection {
         $collection->add_database_table(
             'search_postgresfulltext',
             [
@@ -78,7 +74,7 @@ class provider implements
      * @param   int         $userid     The user to search.
      * @return  contextlist   $contextlist  The contextlist containing the list of contexts used in this plugin.
      */
-    public static function get_contexts_for_userid(int $userid) : contextlist {
+    public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new \core_privacy\local\request\contextlist();
 
         $params = ['userid' => $userid, 'owneruserid' => $userid];
@@ -102,7 +98,7 @@ class provider implements
         $userid = $contextlist->get_user()->id;
 
         $ctxfields = \context_helper::get_preload_record_columns_sql('ctx');
-        list($contextsql, $contextparams) = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
+        [$contextsql, $contextparams] = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
         $sql = "SELECT spft.*, $ctxfields FROM {search_postgresfulltext} spft
                   JOIN {context} ctx ON ctx.id = spft.contextid
                  WHERE spft.contextid $contextsql AND (spft.userid = :userid OR spft.owneruserid = :owneruserid)";
@@ -110,7 +106,6 @@ class provider implements
 
         $records = $DB->get_recordset_sql($sql, $params);
         foreach ($records as $record) {
-
             \context_helper::preload_from_record($record);
             $context = \context::instance_by_id($record->contextid);
             $document = (object)[
@@ -156,7 +151,7 @@ class provider implements
 
         $userid = $contextlist->get_user()->id;
 
-        list($contextsql, $contextparams) = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
+        [$contextsql, $contextparams] = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
         $select = "contextid $contextsql AND (userid = :userid OR owneruserid = :owneruserid)";
         $params = ['userid' => $userid, 'owneruserid' => $userid] + $contextparams;
         $DB->delete_records_select('search_postgresfulltext', $select, $params);
@@ -197,8 +192,8 @@ class provider implements
         global $DB;
         $context = $userlist->get_context();
 
-        list($usersql, $userparams) = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
-        list($ownersql, $ownerparams) = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
+        [$usersql, $userparams] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
+        [$ownersql, $ownerparams] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
 
         $select = "contextid = :contextid AND (userid {$usersql} OR owneruserid {$ownersql})";
         $params = ['contextid' => $context->id] + $userparams + $ownerparams;

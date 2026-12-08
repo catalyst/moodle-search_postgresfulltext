@@ -32,7 +32,6 @@ namespace search_postgresfulltext;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class engine extends \core_search\engine {
-
     /**
      * Marker for the start of a highlight.
      */
@@ -101,11 +100,11 @@ class engine extends \core_search\engine {
         }
 
         // SELECT for the actual data with limits.
-        $fullselectparams = array();
+        $fullselectparams = [];
 
         $where = " WHERE ";
-        $whereands = array();
-        $whereparams = array();
+        $whereands = [];
+        $whereparams = [];
 
         // Text highlighting SQL fragment
         // Highlight search terms using postgres's ts_headline.
@@ -125,19 +124,19 @@ class engine extends \core_search\engine {
 
         $courseboostsql = '';
         $contextboostsql = '';
-        $courseboostparams = array();
-        $contextboostparams = array();
+        $courseboostparams = [];
+        $contextboostparams = [];
 
         // If ordering by location, add in boost for the relevant course or context ids.
         if (!empty($filters->order) && $filters->order === 'location') {
             $coursecontext = $filters->context->get_course_context();
-            $courseboostsql = ' * CASE courseid WHEN ? THEN '. self::COURSE_BOOST.' ELSE 1 END ';
-            $courseboostparams = array($coursecontext->instanceid);
+            $courseboostsql = ' * CASE courseid WHEN ? THEN ' . self::COURSE_BOOST . ' ELSE 1 END ';
+            $courseboostparams = [$coursecontext->instanceid];
 
             if ($filters->context->contextlevel !== CONTEXT_COURSE) {
                 // If it's a block or activity, also add a boost for the specific context id.
-                $contextboostsql = ' * CASE contextid WHEN ? THEN '. self::CONTEXT_BOOST.' ELSE 1 END ';
-                $contextboostparams = array($filters->context->id);
+                $contextboostsql = ' * CASE contextid WHEN ? THEN ' . self::CONTEXT_BOOST . ' ELSE 1 END ';
+                $contextboostparams = [$filters->context->id];
             }
         }
 
@@ -180,7 +179,7 @@ class engine extends \core_search\engine {
 
         // Get results only available for the current user.
         $whereands[] = '(owneruserid = ? OR owneruserid = ?)';
-        $whereparams = array_merge($whereparams, array(\core_search\manager::NO_OWNER_ID, $USER->id));
+        $whereparams = array_merge($whereparams, [\core_search\manager::NO_OWNER_ID, $USER->id]);
 
         // Restrict it to the context where the user can access, we want this one cached.
         // If the user can access all contexts $usercontexts value is just true, we don't need to filter
@@ -189,7 +188,7 @@ class engine extends \core_search\engine {
         $contextparams = [];
         if (!is_siteadmin() && is_array($accessinfo->usercontexts)) {
             // Join all area contexts into a single array and implode.
-            $allcontexts = array();
+            $allcontexts = [];
             foreach ($accessinfo->usercontexts as $areaid => $areacontexts) {
                 if (!empty($data->areaids) && !in_array($areaid, $data->areaids)) {
                     // Skip unused areas.
@@ -202,10 +201,10 @@ class engine extends \core_search\engine {
             }
             if (empty($allcontexts)) {
                 // This means there are no valid contexts for them, so they get no results.
-                return array();
+                return [];
             }
 
-            list($contextsql, $contextparams) = $DB->get_in_or_equal($allcontexts);
+            [$contextsql, $contextparams] = $DB->get_in_or_equal($allcontexts);
             $contextsql = "WHERE contextid $contextsql ";
         }
 
@@ -219,16 +218,14 @@ class engine extends \core_search\engine {
             // groups and the other uses visible groups. It is a little inefficient, but this should
             // be rare.
             $exceptionsql = '';
-            $exceptionparams = array();
+            $exceptionparams = [];
             if ($accessinfo->visiblegroupscontextsareas) {
                 foreach ($accessinfo->visiblegroupscontextsareas as $contextid => $areaids) {
+                    [$areaidssql, $areaidparams] = $DB->get_in_or_equal($areadids);
 
-                    list($areaidssql, $areaidparams) = $DB->get_in_or_equal($areadids);
-
-                    $exceptionsql .= ' OR (contextid = ? AND areaid ' . $areaidsql .') ';
+                    $exceptionsql .= ' OR (contextid = ? AND areaid ' . $areaidsql . ') ';
 
                     $exceptionparams = array_merge($exceptionparams, $contextid, $areaidparams);
-
                 }
             }
 
@@ -236,41 +233,39 @@ class engine extends \core_search\engine {
                 // Either the document has no groupid, or the groupid is one that the user
                 // belongs to, or the context is not one of the separate groups contexts.
 
-                list($groupsql, $groupparams) = $DB->get_in_or_equal($accessinfo->usergroups);
-                list($groupcontextsql, $groupcontextparams)
+                [$groupsql, $groupparams] = $DB->get_in_or_equal($accessinfo->usergroups);
+                [$groupcontextsql, $groupcontextparams]
                     = $DB->get_in_or_equal($accessinfo->separategroupscontexts, SQL_PARAMS_QM, null, false);
 
-                $whereands[] = '(groupid IS NULL OR groupid ' . $groupsql. ' OR contextid '. $groupcontextsql. ') '.$exceptionsql;
+                $whereands[] = '(groupid IS NULL OR groupid ' . $groupsql . ' OR contextid ' . $groupcontextsql . ') ' . $exceptionsql;
                 $whereparams = array_merge($whereparams, $groupparams, $groupcontextparams, $exceptionparams);
-
             } else {
                 // Either the document has no groupid, or the context is not a restricted one.
-                list($groupcontextsql, $groupcontextparams)
+                [$groupcontextsql, $groupcontextparams]
                     = $DB->get_in_or_equal($accessinfo->separategroupscontexts, SQL_PARAMS_QM, null, false);
 
-                $whereands[] = '(groupid IS NULL OR contextid '. $groupcontextsql. ') '.$exceptionsql;
+                $whereands[] = '(groupid IS NULL OR contextid ' . $groupcontextsql . ') ' . $exceptionsql;
                 $whereparams = array_merge($whereparams, $groupcontextparams, $exceptionparams);
-
             }
         }
 
         // Course id filter.
         if (!empty($data->courseids)) {
-            list($conditionsql, $conditionparams) = $DB->get_in_or_equal($data->courseids);
+            [$conditionsql, $conditionparams] = $DB->get_in_or_equal($data->courseids);
             $whereands[] = 'courseid ' . $conditionsql;
             $whereparams = array_merge($whereparams, $conditionparams);
         }
 
         // Area id filter.
         if (!empty($data->areaids)) {
-            list($conditionsql, $conditionparams) = $DB->get_in_or_equal($data->areaids);
+            [$conditionsql, $conditionparams] = $DB->get_in_or_equal($data->areaids);
             $whereands[] = 'areaid ' . $conditionsql;
             $whereparams = array_merge($whereparams, $conditionparams);
         }
 
         if (!empty($data->title)) {
             $whereands[] = $DB->sql_like('t.title', '?', false, false);
-            $whereparams[] = '%'.$data->title.'%';
+            $whereparams[] = '%' . $data->title . '%';
         }
 
         $fileands = $whereands;
@@ -301,11 +296,11 @@ class engine extends \core_search\engine {
 
         $countquery = "$countselect
                         FROM (
-                            $basequerycount".
-                            $where . implode(' AND ', $whereands). "
+                            $basequerycount" .
+                            $where . implode(' AND ', $whereands) . "
                             UNION
                             $filequerycount
-                            $where ". implode(' AND ', $fileands). "
+                            $where " . implode(' AND ', $fileands) . "
                         ) AS s
                         $contextsql
                       ";
@@ -316,11 +311,11 @@ class engine extends \core_search\engine {
 
         $fullquery = "$fullselect
                      FROM (
-                        $basequery".
-                        $where . implode(' AND ', $whereands). "
+                        $basequery" .
+                        $where . implode(' AND ', $whereands) . "
                         UNION
                         $filequery
-                        $where ". implode(' AND ', $fileands). "
+                        $where " . implode(' AND ', $fileands) . "
                      ) AS s
                      $contextsql
                      GROUP BY s.id, docid, itemid, title, content, contextid, areaid, type,
@@ -339,7 +334,7 @@ class engine extends \core_search\engine {
         $numgranted = 0;
 
         // Iterate through the results checking its availability and whether they are available for the user or not.
-        $docs = array();
+        $docs = [];
         foreach ($documents as $docdata) {
             if ($docdata->owneruserid != \core_search\manager::NO_OWNER_ID && $docdata->owneruserid != $USER->id) {
                 // If owneruserid is set, no other user should be able to access this record.
@@ -396,7 +391,7 @@ class engine extends \core_search\engine {
         $doc->docid = $doc->id;
         unset($doc->id);
 
-        $id = $DB->get_field('search_postgresfulltext', 'id', array('docid' => $doc->docid));
+        $id = $DB->get_field('search_postgresfulltext', 'id', ['docid' => $doc->docid]);
         try {
             if ($id) {
                 $doc->id = $id;
@@ -412,11 +407,12 @@ class engine extends \core_search\engine {
                         setweight(to_tsvector(" . $dict . ", coalesce(description2, '')), 'C')
                     WHERE id = ? ";
 
-            $DB->execute($sql, array($id));
-
+            $DB->execute($sql, [$id]);
         } catch (\dml_exception $ex) {
-            debugging('dml error while trying to insert document with id ' . $doc->docid . ': ' . $ex->getMessage(),
-                DEBUG_DEVELOPER);
+            debugging(
+                'dml error while trying to insert document with id ' . $doc->docid . ': ' . $ex->getMessage(),
+                DEBUG_DEVELOPER
+            );
             return false;
         }
 
@@ -438,8 +434,8 @@ class engine extends \core_search\engine {
      */
     public function delete_by_id($id) {
         global $DB;
-        $DB->delete_records('search_postgresfulltext', array('docid' => $id));
-        $DB->delete_records('search_postgresfulltext_file', array('docid' => $id));
+        $DB->delete_records('search_postgresfulltext', ['docid' => $id]);
+        $DB->delete_records('search_postgresfulltext_file', ['docid' => $id]);
     }
 
     /**
@@ -451,7 +447,7 @@ class engine extends \core_search\engine {
     public function delete($areaid = null) {
         global $DB;
         if ($areaid) {
-            $DB->delete_records('search_postgresfulltext', array('areaid' => $areaid));
+            $DB->delete_records('search_postgresfulltext', ['areaid' => $areaid]);
             $DB->execute("DELETE FROM {search_postgresfulltext_file}
                           WHERE docid NOT IN (
                             SELECT DISTINCT docid FROM {search_postgresfulltext}
@@ -520,7 +516,6 @@ class engine extends \core_search\engine {
 
         // If this isn't a new document, we need to check the exiting indexed files.
         if (!$document->get_is_new()) {
-
             $indexedfiles = $this->get_indexed_files($docid);
 
             // Go through each indexed file. We want to not index any stored and unchanged ones, delete any missing ones.
@@ -563,7 +558,7 @@ class engine extends \core_search\engine {
     protected function get_indexed_files($docid) {
         global $DB;
 
-        return $DB->get_recordset('search_postgresfulltext_file', array('docid' => $docid), 'id');
+        return $DB->get_recordset('search_postgresfulltext_file', ['docid' => $docid], 'id');
     }
 
 
@@ -576,7 +571,7 @@ class engine extends \core_search\engine {
     protected function delete_indexed_file($fileid) {
         global $DB;
 
-        return $DB->delete_records('search_postgresfulltext_file', array('fileid' => $fileid));
+        return $DB->delete_records('search_postgresfulltext_file', ['fileid' => $fileid]);
     }
     /**
      * Adds a file to the search engine.
@@ -593,18 +588,19 @@ class engine extends \core_search\engine {
         // Define dictionary to be used
         $dict = "'en'";
 
-        if ($storedfile->get_filesize() > ($this->config->maxindexfilekb * 1024) || $this->config->maxindexfilekb == 0 ) {
-            echo "Skipping ".$storedfile->get_filename()." larger than {$this->config->maxindexfilekb} KB\n";
+        if ($storedfile->get_filesize() > ($this->config->maxindexfilekb * 1024) || $this->config->maxindexfilekb == 0) {
+            echo "Skipping " . $storedfile->get_filename() . " larger than {$this->config->maxindexfilekb} KB\n";
             return true;
         }
 
         $filedoc = $document->export_file_for_engine($storedfile);
 
-        if (!$id = $DB->get_field('search_postgresfulltext_file', 'id', array(
+        if (
+            !$id = $DB->get_field('search_postgresfulltext_file', 'id', [
                     'docid' => $filedoc['docid'],
-                    'fileid' => $filedoc['fileid']
-                ))) {
-
+                    'fileid' => $filedoc['fileid'],
+                ])
+        ) {
             $id = $DB->insert_record('search_postgresfulltext_file', $filedoc);
         }
 
@@ -614,23 +610,21 @@ class engine extends \core_search\engine {
                         fulltextindex = setweight(to_tsvector(" . $dict . ", :textdoc), 'B') || setweight(to_tsvector(" . $dict . ", :texttitle), 'A')
                     WHERE id = :id";
 
-            $params = array(
+            $params = [
                 'title' => $filedoc['title'],
                 'fileid' => $filedoc['fileid'],
                 'modified' => $filedoc['modified'],
                 'filecontenthash' => $filedoc['filecontenthash'],
                 'textdoc' => $filedoc['text'],
                 'texttitle' => $storedfile->get_filename(),
-                'id' => $id
-            );
+                'id' => $id,
+            ];
 
             return $DB->execute($sql, $params);
-
         } catch (\Exception $e) {
-            echo "Error writing index for ".$storedfile->get_filename()." (".$e->getMessage().")\n";
+            echo "Error writing index for " . $storedfile->get_filename() . " (" . $e->getMessage() . ")\n";
             return false;
         }
-
     }
 
 
@@ -656,11 +650,13 @@ class engine extends \core_search\engine {
         $coursecontext = $context->get_course_context(false);
         if ($coursecontext) {
             // Within a course or activity/block, support sort by location.
-            $orders['location'] = get_string('order_location', 'search',
-                    $context->get_context_name());
+            $orders['location'] = get_string(
+                'order_location',
+                'search',
+                $context->get_context_name()
+            );
         }
 
         return $orders;
     }
-
 }
