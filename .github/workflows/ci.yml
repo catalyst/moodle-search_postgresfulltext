@@ -11,4 +11,5 @@ jobs:
       contents: write
     with:
       internal_workflow_branch: add-test-database-filter
+      test_databases: 'pgsqq'
       disable_release: true
