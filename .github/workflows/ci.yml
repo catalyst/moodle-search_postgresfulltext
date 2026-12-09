@@ -9,3 +9,5 @@ jobs:
     secrets: inherit
     permissions:
       contents: write
+    with:
+      test_databases: 'pgsql'
