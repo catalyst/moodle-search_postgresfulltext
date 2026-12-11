@@ -121,7 +121,7 @@ class document extends \core_search\document {
     /**
      * Extract text from a file using Apache Tika
      *
-     * @param \storedfile $storedfile
+     * @param \stored_file $storedfile
      * @return string|bool
      */
     private function extract_text_from_file($storedfile) {
@@ -129,11 +129,42 @@ class document extends \core_search\document {
             return false;
         }
 
-        $curl = new \Curl();
-        $url = $this->config->tikaurl."/tika/form";
-        $text = $curl->post($url, array("upload" => $storedfile));
+        // Ignore security restrictions, as this URL is configured by an administrator so must be
+        // trusted (and we don't necessarily want to change security settings to allow any old
+        // user to set up requests to port 9998, etc).
+        $curl = new \Curl(['ignoresecurity' => true]);
 
-        if ($curl->info['http_code'] != 200) {
+        switch ($this->config->tikaupload) {
+            case 'post':
+                // This POST is the same as earlier behaviour of this plugin, and takes advantage
+                // of the post function supporting stored file objects. It works on Tika 3.x but
+                // not 4.x.
+                $url = $this->config->tikaurl . '/tika/form';
+                $text = $curl->post($url, ['upload' => $storedfile]);
+                break;
+
+            case 'put':
+                // The PUT approach works with Tika 4.x installation such as apache/tika:latest
+                // Docker image, as well as 3.x.
+
+                // Get the file locally. This may be a bit inefficient but guarantees it will work
+                // regardless of how the file is stored; the put function only works with file paths.
+                $temppath = make_request_directory() . '/tika_upload';
+                $storedfile->copy_content_to($temppath);
+                // PUT to Tika.
+                $url = $this->config->tikaurl . '/tika';
+                $text = $curl->put($url, ['file' => $temppath]);
+                // Delete file now so it doesn't waste disk until the request directory is cleaned up.
+                unlink($temppath);
+                break;
+        }
+
+        // Show helpful error message in log if the request fails. This could be because we were
+        // unable to connect to Tika, or Tika was unable to process the file.
+        if (($curl->info['http_code'] ?? 0) != 200) {
+            echo 'Could not extract text from file ' . $storedfile->get_id() .
+                ' (' . $storedfile->get_filename() . '), skipping. Error code ' .
+                ($curl->info['http_code'] ?? 'NOREQUEST') . ": " . $curl->error . ' ' . $curl->errno . "\n";
             return false;
         }
 

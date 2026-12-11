@@ -40,6 +40,18 @@ if ($ADMIN->fulltree) {
                 new lang_string('tikaurl', 'search_postgresfulltext'),
                 new lang_string('tikaurl_help', 'search_postgresfulltext'), '', PARAM_URL));
 
+        $options = [
+            'post' => new lang_string('tikaupload_post', 'search_postgresfulltext'),
+            'put' => new lang_string('tikaupload_put', 'search_postgresfulltext'),
+        ];
+        $settings->add(new admin_setting_configselect(
+            'search_postgresfulltext/tikaupload',
+            new lang_string('tikaupload', 'search_postgresfulltext'),
+            new lang_string('tikaupload_help', 'search_postgresfulltext'),
+            'post',
+            $options,
+        ));
+
         $settings->add(new admin_setting_configtext('search_postgresfulltext/maxindexfilekb',
                 new lang_string('maxindexfilekb', 'search_postgresfulltext'),
                 new lang_string('maxindexfilekb_help', 'search_postgresfulltext'), '10000', PARAM_INT));
