@@ -48,3 +48,7 @@ $string['privacy:metadata:index:userid'] = 'Document user id';
 $string['privacy:metadata:index:description1'] = 'Extra description field';
 $string['privacy:metadata:index:description2'] = 'Extra description field';
 $string['privacy:metadata:index:groupid'] = 'Group id';
+$string['tikaupload'] = 'Tika upload mode';
+$string['tikaupload_help'] = 'Select the HTTP method to use when uploading files. The POST method is compatible with previous behaviour of this plugin, but does not work on Tika 4.x.';
+$string['tikaupload_post'] = 'POST to /tika/form (versions up to v3.x only)';
+$string['tikaupload_put'] = 'PUT to /tika (all versions including v4.x)';
