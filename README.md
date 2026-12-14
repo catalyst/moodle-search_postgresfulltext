@@ -14,8 +14,8 @@ The following features are provided by this plugin:
 
 | Moodle version    | Branch             |
 | ----------------- | ------------------ |
-| Moodle 3.9 to 5.0 | `main`             |
-| Totara up to 18   | `main`             |
+| Moodle 3.9 to 5.0 | `MOODLE_39_STABLE`             |
+| Totara up to 18   | `MOODLE_39_STABLE`             |
 | Totara 19         | `TOTARA_19_STABLE` |
 
 ## Requirements

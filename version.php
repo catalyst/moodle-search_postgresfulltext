@@ -24,8 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2025052500;
+$plugin->version = 2025052501;
+$plugin->release = 2025052501;
 $plugin->requires = 2017051509;
 $plugin->component = 'search_postgresfulltext';
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.2 (Build 2018122700)';
+$plugin->supported = [39, 500];

@@ -27,7 +27,7 @@ namespace search_postgresfulltext;
 defined('MOODLE_INTERNAL') || die();
 
 
-require_once($CFG->libdir.'/filelib.php');
+require_once($CFG->libdir . '/filelib.php');
 
 /**
  * Represents a document to index.
@@ -36,7 +36,6 @@ require_once($CFG->libdir.'/filelib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class document extends \core_search\document {
-
     /**
      * @var config stdClass
      */
@@ -78,7 +77,7 @@ class document extends \core_search\document {
         $endcount = 0;
 
         // Remove end/start pairs that span a few common seperation characters. Allows us to highlight phrases instead of words.
-        $regex = '|'.engine::HIGHLIGHT_END.'([ .,-]{0,3})'.engine::HIGHLIGHT_START.'|';
+        $regex = '|' . engine::HIGHLIGHT_END . '([ .,-]{0,3})' . engine::HIGHLIGHT_START . '|';
         $out = preg_replace($regex, '$1', $out);
 
         // Now replace our start and end highlight markers.
@@ -106,7 +105,7 @@ class document extends \core_search\document {
      * @return array
      */
     public function export_file_for_engine($file) {
-        $data = array();
+        $data = [];
         // Going to append the fileid to give it a unique id.
         $data['docid'] = $this->data['id'];
         $data['fileid'] = $file->get_id();
@@ -130,8 +129,8 @@ class document extends \core_search\document {
         }
 
         $curl = new \Curl();
-        $url = $this->config->tikaurl."/tika/form";
-        $text = $curl->post($url, array("upload" => $storedfile));
+        $url = $this->config->tikaurl . "/tika/form";
+        $text = $curl->post($url, ["upload" => $storedfile]);
 
         if ($curl->info['http_code'] != 200) {
             return false;

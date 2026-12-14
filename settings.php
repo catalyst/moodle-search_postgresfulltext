@@ -25,23 +25,34 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
-
     if (!during_initial_install()) {
+        $settings->add(new admin_setting_heading(
+            'search_postgresfulltext_fileindexing',
+            new lang_string('fileindexsettings', 'search_postgresfulltext'),
+            ''
+        ));
 
+        $settings->add(new admin_setting_configcheckbox(
+            'search_postgresfulltext/fileindexing',
+            new lang_string('fileindexing', 'search_postgresfulltext'),
+            new lang_string('fileindexing_help', 'search_postgresfulltext'),
+            0
+        ));
 
-        $settings->add(new admin_setting_heading('search_postgresfulltext_fileindexing',
-                new lang_string('fileindexsettings', 'search_postgresfulltext'), ''));
+        $settings->add(new admin_setting_configtext(
+            'search_postgresfulltext/tikaurl',
+            new lang_string('tikaurl', 'search_postgresfulltext'),
+            new lang_string('tikaurl_help', 'search_postgresfulltext'),
+            '',
+            PARAM_URL
+        ));
 
-        $settings->add(new admin_setting_configcheckbox('search_postgresfulltext/fileindexing',
-                new lang_string('fileindexing', 'search_postgresfulltext'),
-                new lang_string('fileindexing_help', 'search_postgresfulltext'), 0));
-
-        $settings->add(new admin_setting_configtext('search_postgresfulltext/tikaurl',
-                new lang_string('tikaurl', 'search_postgresfulltext'),
-                new lang_string('tikaurl_help', 'search_postgresfulltext'), '', PARAM_URL));
-
-        $settings->add(new admin_setting_configtext('search_postgresfulltext/maxindexfilekb',
-                new lang_string('maxindexfilekb', 'search_postgresfulltext'),
-                new lang_string('maxindexfilekb_help', 'search_postgresfulltext'), '10000', PARAM_INT));
+        $settings->add(new admin_setting_configtext(
+            'search_postgresfulltext/maxindexfilekb',
+            new lang_string('maxindexfilekb', 'search_postgresfulltext'),
+            new lang_string('maxindexfilekb_help', 'search_postgresfulltext'),
+            '10000',
+            PARAM_INT
+        ));
     }
 }

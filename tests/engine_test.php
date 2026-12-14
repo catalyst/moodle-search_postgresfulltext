@@ -35,8 +35,7 @@ require_once($CFG->dirroot . '/search/tests/fixtures/mock_search_area.php');
  * @copyright   2017 Catalyst IT
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class search_postgresfulltext_engine_test extends advanced_testcase {
-
+final class engine_test extends advanced_testcase {
     /**
      * @var \core_search::manager
      */
@@ -58,6 +57,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
      * @return void
      */
     public function setUp(): void {
+        parent::setUp();
         $this->resetAfterTest();
         set_config('enableglobalsearch', true);
 
@@ -89,6 +89,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
         }
         $this->search = null;
         $this->engine = null;
+        parent::tearDown();
     }
 
     /**
@@ -96,7 +97,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
      *
      * @return void
      */
-    public function test_index() {
+    public function test_index(): void {
         global $DB;
 
         $record = new \stdClass();
@@ -121,7 +122,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
      *
      * @return void
      */
-    public function test_search() {
+    public function test_search(): void {
         global $USER, $DB;
 
         $record = new \stdClass();
@@ -170,10 +171,10 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
 
         // Course IDs.
         unset($querydata->title);
-        $querydata->courseids = array(SITEID + 1);
+        $querydata->courseids = [SITEID + 1];
         $this->assertCount(0, $this->search->search($querydata));
 
-        $querydata->courseids = array(SITEID);
+        $querydata->courseids = [SITEID];
         $this->assertCount(3, $this->search->search($querydata));
 
         // Now try some area-id combinations.
@@ -181,16 +182,16 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
         $forumpostareaid = \core_search\manager::generate_areaid('mod_forum', 'post');
         $mockareaid = \core_search\manager::generate_areaid('core_mocksearch', 'mock_search_area');
 
-        $querydata->areaids = array($forumpostareaid);
+        $querydata->areaids = [$forumpostareaid];
         $this->assertCount(0, $this->search->search($querydata));
 
-        $querydata->areaids = array($forumpostareaid, $mockareaid);
+        $querydata->areaids = [$forumpostareaid, $mockareaid];
         $this->assertCount(3, $this->search->search($querydata));
 
-        $querydata->areaids = array($mockareaid);
+        $querydata->areaids = [$mockareaid];
         $this->assertCount(3, $this->search->search($querydata));
 
-        $querydata->areaids = array();
+        $querydata->areaids = [];
         $this->assertCount(3, $this->search->search($querydata));
 
         // Check that index contents get updated.
@@ -206,7 +207,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
      *
      * @return void
      */
-    public function test_delete() {
+    public function test_delete(): void {
 
         $this->generator->create_record();
         $this->generator->create_record();
@@ -227,7 +228,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
      *
      * @return void
      */
-    public function test_alloweduserid() {
+    public function test_alloweduserid(): void {
 
         $area = new core_mocksearch\search\mock_search_area();
 
@@ -237,7 +238,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
         $doc = $area->get_document($record);
         $this->engine->add_document($doc);
 
-        $users = array();
+        $users = [];
         $users[] = $this->getDataGenerator()->create_user();
         $users[] = $this->getDataGenerator()->create_user();
         $users[] = $this->getDataGenerator()->create_user();
@@ -248,7 +249,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
         // Now add a custom doc for each user.
         foreach ($users as $user) {
             $doc = $area->get_document($record);
-            $doc->set('id', $originalid.'-'.$user->id);
+            $doc->set('id', $originalid . '-' . $user->id);
             $doc->set('owneruserid', $user->id);
             $this->engine->add_document($doc);
         }
@@ -279,7 +280,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
                 } else {
                     $owned++;
                     $this->assertEquals($user->id, $owneruserid);
-                    $this->assertEquals($originalid.'-'.$user->id, $result->get('id'));
+                    $this->assertEquals($originalid . '-' . $user->id, $result->get('id'));
                 }
             }
 
@@ -298,7 +299,7 @@ class search_postgresfulltext_engine_test extends advanced_testcase {
         $this->assertEquals($originalid, $results[0]->get('id'));
     }
 
-    public function test_delete_by_id() {
+    public function test_delete_by_id(): void {
 
         $this->generator->create_record();
         $this->generator->create_record();

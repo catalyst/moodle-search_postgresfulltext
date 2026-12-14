@@ -34,7 +34,6 @@ function xmldb_search_postgresfulltext_upgrade($oldversion) {
     $dbman = $DB->get_manager();
 
     if ($oldversion < 2018040400) {
-
         // Define field groupid to be added to search_postgresfulltext.
         $table = new xmldb_table('search_postgresfulltext');
         $field = new xmldb_field('groupid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'description2');
@@ -44,7 +43,7 @@ function xmldb_search_postgresfulltext_upgrade($oldversion) {
             $dbman->add_field($table, $field);
         }
 
-        $index = new xmldb_index('groupid', XMLDB_INDEX_NOTUNIQUE, array('groupid'));
+        $index = new xmldb_index('groupid', XMLDB_INDEX_NOTUNIQUE, ['groupid']);
 
         // Conditionally launch add index groupid.
         if (!$dbman->index_exists($table, $index)) {
@@ -56,7 +55,6 @@ function xmldb_search_postgresfulltext_upgrade($oldversion) {
     }
 
     if ($oldversion < 2025052500) {
-
         $DB->execute("CREATE EXTENSION IF NOT EXISTS unaccent");
 
         $DB->execute("DROP TEXT SEARCH CONFIGURATION IF EXISTS en");
@@ -71,5 +69,4 @@ function xmldb_search_postgresfulltext_upgrade($oldversion) {
     }
 
     return true;
-
 }
