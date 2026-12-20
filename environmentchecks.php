@@ -31,7 +31,7 @@
 function search_postgresfulltext_check_database(environment_results $result) {
     global $CFG, $DB;
 
-    if ($CFG->dbtype !== 'pgsql') {
+    if (!($DB instanceof pgsql_native_moodle_database)) {
         $result->setInfo('You must be using PostgreSQL.');
         $result->setStatus(false);
         return $result;
